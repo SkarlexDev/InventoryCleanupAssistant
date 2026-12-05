@@ -1,4 +1,4 @@
-package-as: Inventory Cleanup Assistant
+package-as: InventoryCleanupAssistant
 
 manual-changelog:
     filename: changelog.md
