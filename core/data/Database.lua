@@ -18,6 +18,9 @@ function addon:InitializeDatabase()
     if self.db.showZeroValue == nil then
         self.db.showZeroValue = self.db.ignoreZeroValue ~= true
     end
+    if self.db.autoSell == nil then
+        self.db.autoSell = true
+    end
     self.db.ignoreZeroValue = nil
     self.db.windowWidth = nil
     self.db.windowHeight = nil

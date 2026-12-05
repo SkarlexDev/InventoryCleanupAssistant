@@ -13,6 +13,11 @@ function addon:StartSelling()
     if not self.merchantOpen then
         return
     end
+    if not self.db or not self.db.autoSell then
+        self.statusText = "Auto-sell is off. Select items and enable it in Settings."
+        self:RefreshUI()
+        return
+    end
     if self.pendingItemInfo then
         self.statusText = "Waiting for item information..."
         self:RefreshUI()

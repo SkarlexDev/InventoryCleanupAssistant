@@ -28,7 +28,7 @@ StaticPopupDialogs[POPUP_ID] = {
 
 function UI:CreateDiscordSupport(parent, anchor)
     local heading = self:CreateFont(parent, "SUPPORT", "GameFontNormal",
-        "TOPLEFT", anchor, "BOTTOMLEFT", 0, -28)
+        "TOPLEFT", anchor, "BOTTOMLEFT", 0, -18)
     heading:SetTextColor(unpack(self.COLORS.accent))
 
     local description = self:CreateFont(parent,

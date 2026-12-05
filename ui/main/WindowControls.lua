@@ -1,6 +1,25 @@
 local _, addon = ...
 local UI = addon.UI
 
+StaticPopupDialogs["INVENTORY_CLEANUP_ASSISTANT_RESET_RULES"] = {
+    text = "Reset every saved Sell and Ignore rule? Poor-quality items keep their default Sell status.",
+    button1 = "Reset rules",
+    button2 = CANCEL,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+    OnAccept = function()
+        wipe(addon.db.saleRules)
+        wipe(addon.db.keptItemIDs)
+        addon.statusText = "All saved Sell and Ignore rules were reset."
+        addon:RefreshUI()
+        if addon.merchantOpen then
+            addon:StartSelling()
+        end
+    end,
+}
+
 function UI:CreateFilters(window, tabBar)
     self.searchFrame = self:CreateBackdropFrame({
         parent = window,
@@ -179,5 +198,78 @@ function UI:CreateSettingsPanel(window)
         "GameFontHighlightSmall", "TOPLEFT", heading, "BOTTOMLEFT", 0, -8)
     description:SetTextColor(unpack(self.COLORS.muted))
 
-    self:CreateDiscordSupport(panel, description)
+    local autoSellButton = self:CreateActionButton(panel, 160)
+    autoSellButton:SetSize(160, 32)
+    autoSellButton:SetPoint("TOPLEFT", description, "BOTTOMLEFT", 0, -18)
+    autoSellButton:SetScript("OnEnter", function(button)
+        button:SetBackdropColor(unpack(self.COLORS.panelHover))
+        button:SetBackdropBorderColor(unpack(self.COLORS.accent))
+        button.label:SetTextColor(unpack(self.COLORS.text))
+        GameTooltip:SetOwner(button, "ANCHOR_TOP")
+        GameTooltip:SetText("Auto-sell")
+        GameTooltip:AddLine("Sell all items in the Sell list whenever a vendor opens.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    autoSellButton:SetScript("OnLeave", function(button)
+        button:SetBackdropColor(unpack(self.COLORS.panel))
+        button:SetBackdropBorderColor(unpack(
+            addon.db.autoSell ~= false and self.COLORS.toggleOn or self.COLORS.toggleOff))
+        button.label:SetTextColor(unpack(self.COLORS.muted))
+        GameTooltip:Hide()
+    end)
+    autoSellButton:SetScript("OnClick", function()
+        addon.db.autoSell = not addon.db.autoSell
+        self:RefreshSettings()
+        if addon.db.autoSell then
+            addon.statusText = "Auto-sell is on. Selected items will sell at vendors."
+        else
+            addon.statusText = "Auto-sell is off. Items will stay in your bags."
+        end
+        if addon.merchantOpen then
+            if addon.db.autoSell then
+                addon:StartSelling()
+            else
+                addon:StopSelling()
+                addon:RefreshUI()
+            end
+        end
+        addon:RefreshUI()
+    end)
+    self.autoSellButton = autoSellButton
+
+    local resetButton = self:CreateActionButton(panel, 160)
+    resetButton:SetSize(160, 32)
+    resetButton:SetPoint("TOPLEFT", autoSellButton, "BOTTOMLEFT", 0, -8)
+    resetButton.label:SetText("RESET ALL RULES")
+    resetButton:SetBackdropBorderColor(unpack(self.COLORS.toggleOff))
+    resetButton.label:SetTextColor(unpack(self.COLORS.toggleOff))
+    resetButton:SetScript("OnEnter", function(button)
+        button:SetBackdropColor(unpack(self.COLORS.panelHover))
+        button:SetBackdropBorderColor(unpack(self.COLORS.toggleOff))
+        button.label:SetTextColor(unpack(self.COLORS.toggleOff))
+    end)
+    resetButton:SetScript("OnLeave", function(button)
+        button:SetBackdropColor(unpack(self.COLORS.panel))
+        button:SetBackdropBorderColor(unpack(self.COLORS.toggleOff))
+        button.label:SetTextColor(unpack(self.COLORS.toggleOff))
+    end)
+    resetButton:SetScript("OnClick", function()
+        StaticPopup_Show("INVENTORY_CLEANUP_ASSISTANT_RESET_RULES")
+    end)
+
+    self.settingsBulkHeading = self:CreateFont(panel, "Quick actions",
+        "GameFontNormal", "TOPLEFT", resetButton, "BOTTOMLEFT", 0, -18)
+    self.settingsBulkHeading:SetTextColor(unpack(self.COLORS.accent))
+    self:CreateDiscordSupport(panel, self.settingsBulkHeading)
+    self:RefreshSettings()
+end
+
+function UI:RefreshSettings()
+    if not self.autoSellButton or not addon.db then
+        return
+    end
+    local enabled = addon.db.autoSell ~= false
+    self.autoSellButton.label:SetText(enabled and "AUTO-SELL  |cff42a882ON|r" or "AUTO-SELL  |cffe05a61OFF|r")
+    self.autoSellButton:SetBackdropBorderColor(unpack(
+        enabled and self.COLORS.toggleOn or self.COLORS.toggleOff))
 end

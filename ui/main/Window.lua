@@ -33,6 +33,7 @@ function UI:ShowSettings()
     self.settingsPanel:Show()
     self.title:SetText("SETTINGS")
     self.subtitle:SetText("Configure your inventory lists")
+    self:RefreshSettings()
     self:Refresh()
 end
 

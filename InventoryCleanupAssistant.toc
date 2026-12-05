@@ -1,8 +1,8 @@
 ## Interface: 120100, 120105
 ## Title: Inventory Cleanup Assistant
-## Notes: Review items and choose what to sell at vendors. Poor items are selected by default. Type /ica to configure.
+## Notes: Review, sort, and control which bag items sell at vendors. Includes saved rules and auto-sell controls. Type /ica to configure.
 ## Author: Skarlex
-## Version: 1.0.0
+## Version: 1.0.1
 ## IconTexture: Interface\AddOns\InventoryCleanupAssistant\ica
 ## SavedVariables: InventoryCleanupAssistantDB
 ## AddonCompartmentFunc: InventoryCleanupAssistant_Toggle

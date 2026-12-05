@@ -15,7 +15,7 @@ Inventory Cleanup Assistant helps you review items in your carried bags and mana
 
 ### Settings and support
 
-Open Settings to control **Show 0-value**, and select **Join Discord** for community support. Window positions and saved options are retained.
+Open Settings to toggle **Auto-sell**, reset saved Sell and Ignore rules, or join Discord for community support. Poor-quality items are always sold by default. Window positions and saved options are retained.
 
 ## Item eligibility
 

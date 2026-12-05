@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
+
+- Add an Auto-sell on/off control in Settings, enabled by default.
+- Add a confirmed reset action for saved Sell and Ignore rules.
+- Improve addon and settings descriptions for clearer discovery.
 
 ## 1.0.0
 
