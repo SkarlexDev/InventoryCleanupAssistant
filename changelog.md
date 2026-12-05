@@ -6,6 +6,7 @@
 - Add a confirmed reset action for saved Sell and Ignore rules.
 - Improve addon and settings descriptions for clearer discovery.
 
+
 ## 1.0.0
 
 - Add a three-list inventory review for items to review, sell, or ignore.
