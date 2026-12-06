@@ -71,27 +71,6 @@ function UI:GetModeItems(mode, ignoreSearch)
     return result
 end
 
-function UI:UpdateScrollBar()
-    if not self.scrollFrame then return end
-    local viewportHeight = math.max(self.scrollFrame:GetHeight(), 1)
-    local contentHeight = math.max(self.content:GetHeight(), viewportHeight)
-    local range = math.max(contentHeight - viewportHeight, 0)
-    local trackHeight = math.max(self.scrollTrack:GetHeight(), 1)
-    local thumbHeight = math.min(trackHeight, math.max(28, trackHeight * viewportHeight / contentHeight))
-    local offset = math.max(0, math.min(self.scrollFrame:GetVerticalScroll(), range))
-
-    self.syncingScrollBar = true
-    self.scrollBar:SetMinMaxValues(0, range)
-    self.scrollBar:SetValue(offset)
-    self.syncingScrollBar = false
-    self.scrollBar:SetShown(range > 0)
-    self.scrollTrack:SetShown(range > 0)
-    self.scrollThumb:SetHeight(thumbHeight)
-    if offset ~= self.scrollFrame:GetVerticalScroll() then
-        self.scrollFrame:SetVerticalScroll(offset)
-    end
-end
-
 function UI:RenderRows()
     if not self.scrollFrame then return end
     local items = self:GetModeItems()
@@ -100,13 +79,6 @@ function UI:RenderRows()
     if self.scrollFrame:GetVerticalScroll() ~= offset then
         self.scrollFrame:SetVerticalScroll(offset)
     end
-
-    self.syncingScrollBar = true
-    self.scrollBar:SetMinMaxValues(0, range)
-    self.scrollBar:SetValue(offset)
-    self.syncingScrollBar = false
-    self.scrollBar:SetShown(range > 0)
-    self.scrollTrack:SetShown(range > 0)
 
     local firstIndex = math.floor(offset / self.ROW_HEIGHT) + 1
     for slot, row in ipairs(self.rows) do
@@ -188,7 +160,6 @@ function UI:Refresh()
     self.content:SetWidth(math.max(self.scrollFrame:GetWidth(), 1))
     self.content:SetHeight(math.max(#items * self.ROW_HEIGHT, 1))
     self.scrollFrame:UpdateScrollChildRect()
-    self:UpdateScrollBar()
     local visibleRows = math.ceil(math.max(self.scrollFrame:GetHeight(), 1) / self.ROW_HEIGHT) + 2
     local rowCapacity = math.min(#items, visibleRows)
     while #self.rows < rowCapacity do

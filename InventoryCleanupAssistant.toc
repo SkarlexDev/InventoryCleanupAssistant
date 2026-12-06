@@ -2,7 +2,8 @@
 ## Title: Inventory Cleanup Assistant
 ## Notes: Review, sort, and control which bag items sell at vendors. Includes saved rules and auto-sell controls. Type /ica to configure.
 ## Author: Skarlex
-## Version: 1.0.1
+## Version: 1.0.2
+## RequiredDeps: SKLib
 ## IconTexture: Interface\AddOns\InventoryCleanupAssistant\ica
 ## SavedVariables: InventoryCleanupAssistantDB
 ## AddonCompartmentFunc: InventoryCleanupAssistant_Toggle

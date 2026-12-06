@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Apply the shared SKLib font and higher-contrast text throughout the inventory and settings windows.
+- Refine shared control sizing and typography for a more consistent interface.
+
 ## 1.0.1
 
 - Add an Auto-sell on/off control in Settings, enabled by default.

@@ -1,5 +1,8 @@
 package-as: InventoryCleanupAssistant
 
+required-dependencies:
+    - sklib
+
 manual-changelog:
     filename: changelog.md
     markup-type: markdown

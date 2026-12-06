@@ -9,6 +9,7 @@ Inventory Cleanup Assistant helps you review items in your carried bags and mana
 - Open or hide the inventory window with `/ica`.
 - Review eligible items in the **Review**, **Sell**, and **Ignore** lists.
 - Poor-quality items are selected for sale by default. Change an item's list at any time; Sell and Ignore rules are saved and remain manageable when the item is not in your bags.
+- The inventory and settings windows use SKLib's shared typography and higher-contrast text.
 - View the value of one item and the total value of its stack.
 - Use **Show 0-value** to include items with no vendor value. This option is on by default and is saved.
 - Eligible items in **Sell** are sold automatically when you open a vendor. There is no separate auto-sell switch.

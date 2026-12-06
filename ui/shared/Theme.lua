@@ -1,4 +1,5 @@
 local _, addon = ...
+local SKLib = assert(_G.SKLib, "Inventory Cleanup Assistant requires SKLib")
 
 local MODES = {
     { id = "review", label = "Review" },
@@ -13,18 +14,19 @@ local QUALITY_COLORS = {
     [4] = { 0.64, 0.21, 0.93 },
 }
 local ROW_HEIGHT = 40
+local THEME = SKLib.Theme.colors
 local COLORS = {
-    background = { 0.035, 0.047, 0.071, 0.99 },
-    panel = { 0.067, 0.086, 0.125, 1 },
-    row = { 0.086, 0.114, 0.161, 1 },
+    background = THEME.background,
+    panel = { THEME.panel[1], THEME.panel[2], THEME.panel[3], 1 },
+    row = THEME.panelRaised,
     hover = { 0.12, 0.16, 0.21, 1 },
-    accent = { 0.33, 0.78, 0.72, 1 },
-    text = { 0.92, 0.95, 0.98, 1 },
-    muted = { 0.61, 0.68, 0.77, 1 },
-    panelHover = { 0.102, 0.133, 0.184, 1 },
-    border = { 0.16, 0.21, 0.29, 1 },
+    accent = THEME.accent,
+    text = THEME.text,
+    muted = THEME.muted,
+    panelHover = THEME.panelHover,
+    border = THEME.border,
     gold = { 1, 0.82, 0.2, 1 },
-    toggleOn = { 0.26, 0.66, 0.51, 1 },
+    toggleOn = THEME.green,
     toggleOff = { 0.88, 0.35, 0.38, 1 },
 }
 
@@ -36,14 +38,5 @@ UI.ROW_HEIGHT = ROW_HEIGHT
 UI.COLORS = COLORS
 
 function UI:FormatMoney(value)
-    if type(GetMoneyString) == "function" then
-        local formatted = GetMoneyString(value, true)
-        if formatted then
-            return formatted
-        end
-    end
-    return ("%dg %02ds %02dc"):format(
-        math.floor(value / 10000),
-        math.floor(value / 100) % 100,
-        value % 100)
+    return SKLib.Util.FormatMoney(value)
 end

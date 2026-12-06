@@ -1,5 +1,6 @@
 local _, addon = ...
 local UI = addon.UI
+local SKLib = assert(_G.SKLib, "Inventory Cleanup Assistant requires SKLib")
 
 StaticPopupDialogs["INVENTORY_CLEANUP_ASSISTANT_RESET_RULES"] = {
     text = "Reset every saved Sell and Ignore rule? Poor-quality items keep their default Sell status.",
@@ -37,7 +38,7 @@ function UI:CreateFilters(window, tabBar)
     self.searchBox:SetPoint("BOTTOMRIGHT", self.searchFrame, "BOTTOMRIGHT", -8, 2)
     self.searchBox:SetAutoFocus(false)
     self.searchBox:SetMaxLetters(40)
-    self.searchBox:SetFontObject(GameFontHighlight)
+    self.searchBox:SetFont(SKLib.Theme.fonts.interface, SKLib.Theme.typography.body, "")
     self.searchBox:SetTextInsets(0, 0, 0, 0)
     self.searchPlaceholder = self:CreateFont(self.searchFrame, "Search items...", "GameFontDisableSmall",
         "LEFT", self.searchFrame, "LEFT", 10, 0)
@@ -82,7 +83,7 @@ function UI:CreateFilters(window, tabBar)
 
     self.openBagsButton = self:CreateActionButton(window, 96)
     self.openBagsButton:SetPoint("LEFT", self.zeroValueFilter, "RIGHT", 6, 0)
-    self.openBagsButton.label:SetText("OPEN BAGS")
+    self.openBagsButton.label:SetText("Open bags")
     self.openBagsButton:SetScript("OnClick", ToggleAllBags)
 
 end
@@ -100,63 +101,23 @@ function UI:UpdateOpenBagsButton()
     end
 
     if self.openBagsButton then
-        self.openBagsButton.label:SetText(bagFrame and "CLOSE BAGS" or "OPEN BAGS")
+        self.openBagsButton.label:SetText(bagFrame and "Close bags" or "Open bags")
     end
 end
 
 function UI:CreateItemList(window, tabBar)
-    local scroll = CreateFrame("ScrollFrame", "InventoryCleanupAssistantScrollFrame", window)
+    local scroll = CreateFrame("ScrollFrame", "InventoryCleanupAssistantScrollFrame", window, "ScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", tabBar, "BOTTOMLEFT", 0, -38)
     scroll:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -28, 44)
     scroll:EnableMouseWheel(true)
-    scroll:SetScript("OnMouseWheel", function(self, delta)
-        local range = math.max(UI.content:GetHeight() - self:GetHeight(), 0)
-        local offset = math.max(0, math.min(self:GetVerticalScroll() - delta * UI.ROW_HEIGHT * 2, range))
-        self:SetVerticalScroll(offset)
-    end)
     self.scrollFrame = scroll
     self.content = CreateFrame("Frame", nil, scroll)
-    self.content:SetSize(450, 1)
+    self.content:SetSize(math.max(scroll:GetWidth(), 1), 1)
     scroll:SetScrollChild(self.content)
-    scroll:SetScript("OnVerticalScroll", function()
-        UI:UpdateScrollBar()
+    scroll:HookScript("OnVerticalScroll", function()
         UI:RenderRows()
     end)
 
-    self.scrollTrack = CreateFrame("Frame", nil, window)
-    self.scrollTrack:SetWidth(10)
-    self.scrollTrack:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 6, 0)
-    self.scrollTrack:SetPoint("BOTTOMLEFT", scroll, "BOTTOMRIGHT", 6, 0)
-    local track = self.scrollTrack:CreateTexture(nil, "BACKGROUND")
-    track:SetWidth(2)
-    track:SetPoint("TOP", self.scrollTrack, "TOP")
-    track:SetPoint("BOTTOM", self.scrollTrack, "BOTTOM")
-    track:SetColorTexture(0.10, 0.13, 0.18, 0.85)
-
-    self.scrollBar = CreateFrame("Slider", nil, self.scrollTrack)
-    self.scrollBar:SetOrientation("VERTICAL")
-    self.scrollBar:SetPoint("TOPLEFT", self.scrollTrack, "TOPLEFT", 1, 0)
-    self.scrollBar:SetPoint("BOTTOMRIGHT", self.scrollTrack, "BOTTOMRIGHT", -1, 0)
-    self.scrollBar:SetMinMaxValues(0, 0)
-    self.scrollBar:SetValueStep(1)
-    self.scrollBar:SetObeyStepOnDrag(true)
-    self.scrollBar:SetValue(0)
-    self.scrollBar:SetThumbTexture("Interface\\Buttons\\WHITE8x8")
-    self.scrollThumb = self.scrollBar:GetThumbTexture()
-    self.scrollThumb:SetSize(8, 28)
-    self.scrollThumb:SetColorTexture(0.20, 0.45, 0.45, 1)
-    self.scrollBar:SetScript("OnValueChanged", function(_, value)
-        if not UI.syncingScrollBar then
-            scroll:SetVerticalScroll(value)
-        end
-    end)
-    self.scrollBar:SetScript("OnEnter", function()
-        self.scrollThumb:SetColorTexture(unpack(self.COLORS.accent))
-    end)
-    self.scrollBar:SetScript("OnLeave", function()
-        self.scrollThumb:SetColorTexture(0.20, 0.45, 0.45, 1)
-    end)
-    self.scrollFrame = scroll
     scroll:HookScript("OnSizeChanged", function()
         UI:Refresh()
     end)
@@ -191,7 +152,7 @@ function UI:CreateSettingsPanel(window)
     panel:Hide()
     self.settingsPanel = panel
 
-    local heading = self:CreateFont(panel, "SETTINGS", "GameFontNormalLarge",
+    local heading = self:CreateFont(panel, "Settings", "GameFontNormalLarge",
         "TOPLEFT", panel, "TOPLEFT", 16, -16)
     heading:SetTextColor(unpack(self.COLORS.accent))
     local description = self:CreateFont(panel, "Inventory options.",
@@ -240,7 +201,7 @@ function UI:CreateSettingsPanel(window)
     local resetButton = self:CreateActionButton(panel, 160)
     resetButton:SetSize(160, 32)
     resetButton:SetPoint("TOPLEFT", autoSellButton, "BOTTOMLEFT", 0, -8)
-    resetButton.label:SetText("RESET ALL RULES")
+    resetButton.label:SetText("Reset all rules")
     resetButton:SetBackdropBorderColor(unpack(self.COLORS.toggleOff))
     resetButton.label:SetTextColor(unpack(self.COLORS.toggleOff))
     resetButton:SetScript("OnEnter", function(button)

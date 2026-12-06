@@ -27,7 +27,7 @@ StaticPopupDialogs[POPUP_ID] = {
 }
 
 function UI:CreateDiscordSupport(parent, anchor)
-    local heading = self:CreateFont(parent, "SUPPORT", "GameFontNormal",
+    local heading = self:CreateFont(parent, "Support", "GameFontNormal",
         "TOPLEFT", anchor, "BOTTOMLEFT", 0, -18)
     heading:SetTextColor(unpack(self.COLORS.accent))
 
@@ -41,7 +41,7 @@ function UI:CreateDiscordSupport(parent, anchor)
     local button = self:CreateActionButton(parent, 160)
     button:SetSize(160, 30)
     button:SetPoint("TOPLEFT", description, "BOTTOMLEFT", 0, -14)
-    button.label:SetText("JOIN DISCORD")
+    button.label:SetText("Join Discord")
     button:SetScript("OnClick", function()
         StaticPopup_Show(POPUP_ID, nil, nil, DISCORD_URL)
     end)

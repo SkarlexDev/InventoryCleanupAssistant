@@ -14,4 +14,4 @@ Open Settings to toggle **Auto-sell**, reset saved Sell and Ignore rules, or joi
 
 The addon ignores quest, locked, lootable, and no-value items, along with Legendary, Artifact, and Heirloom quality items. Equippable items in your bags can appear in Review. It scans carried bags only, not the bank or equipped gear. Vendor sales are permanent.
 
-Lua modules are grouped by domain under `core/` and `ui/`. Shared UI builders create themed frames, buttons, and item rows for the inventory list.
+Lua modules are grouped by domain under `core/` and `ui/`. Generic themes and UI builders come from the required `SKLib` addon; item rows and inventory-specific controls remain local.

@@ -20,7 +20,6 @@ function UI:SetMainViewShown(shown)
         self.zeroValueFilter,
         self.openBagsButton,
         self.scrollFrame,
-        self.scrollTrack,
         self.status,
     }) do
         frame:SetShown(shown)
@@ -31,7 +30,7 @@ function UI:ShowSettings()
     self.page = "settings"
     self:SetMainViewShown(false)
     self.settingsPanel:Show()
-    self.title:SetText("SETTINGS")
+    self.title:SetText("Settings")
     self.subtitle:SetText("Configure your inventory lists")
     self:RefreshSettings()
     self:Refresh()
@@ -41,7 +40,7 @@ function UI:ShowInventory()
     self.page = "inventory"
     self.settingsPanel:Hide()
     self:SetMainViewShown(true)
-    self.title:SetText("INVENTORY CLEANUP")
+    self.title:SetText("Inventory cleanup")
     self.subtitle:SetText("Review bag items before selling")
     self:Refresh()
 end

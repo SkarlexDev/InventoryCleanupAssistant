@@ -1,83 +1,38 @@
 local _, addon = ...
 local UI = addon.UI
+local SKLib = assert(_G.SKLib, "Inventory Cleanup Assistant requires SKLib")
 
-local DEFAULT_INSETS = { left = 1, right = 1, top = 1, bottom = 1 }
+local DEFAULT_INSETS = SKLib.UI.DEFAULT_INSETS
 
 function UI:ConfigureFrame(frame, params)
-    if params.width ~= nil then frame:SetWidth(params.width) end
-    if params.height ~= nil then frame:SetHeight(params.height) end
-
-    if params.points then
-        frame:ClearAllPoints()
-        for _, point in ipairs(params.points) do
-            frame:SetPoint(unpack(point))
-        end
-    elseif params.point then
-        frame:ClearAllPoints()
-        frame:SetPoint(unpack(params.point))
-    end
+    SKLib.UI:ConfigureFrame(frame, params, false)
 end
 
 function UI:CreateBackdropFrame(params)
-    local frame = CreateFrame(
-        params.frameType or "Frame",
-        params.name,
-        params.parent,
-        params.template or "BackdropTemplate")
-    self:ConfigureFrame(frame, params)
-
-    if params.backdrop ~= false then
-        local backdrop = params.backdrop or {}
-        local backdropInfo = {
-            bgFile = backdrop.bgFile or "Interface\\Buttons\\WHITE8x8",
-            edgeFile = backdrop.edgeFile or "Interface\\Buttons\\WHITE8x8",
-            edgeSize = backdrop.edgeSize or 1,
-        }
-        if backdrop.insets ~= false then
-            backdropInfo.insets = backdrop.insets or DEFAULT_INSETS
-        end
-        frame:SetBackdrop(backdropInfo)
-        frame:SetBackdropColor(unpack(
-            params.backgroundColor or self.COLORS.panel))
-        frame:SetBackdropBorderColor(unpack(
-            params.borderColor or self.COLORS.border))
-    end
-
-    return frame
+    return SKLib.UI:CreateBackdropFrame(params, self.COLORS)
 end
 
 function UI:CreateFont(parent, text, template, point, relativeTo, relativePoint, x, y)
-    local label = parent:CreateFontString(nil, "OVERLAY", template)
-    label:SetPoint(point, relativeTo, relativePoint, x, y)
-    label:SetText(text)
-    return label
+    return SKLib.UI:CreateFont(parent, text, template, point, relativeTo, relativePoint, x, y)
 end
 
 function UI:CreateActionButton(parent, width, name)
-    local button = self:CreateBackdropFrame({
-        frameType = "Button",
-        name = name,
+    return SKLib.UI:ButtonBuilder({
+        buttonName = name,
         parent = parent,
         width = width,
         height = 26,
-        backgroundColor = self.COLORS.panel,
-        borderColor = self.COLORS.border,
-        backdrop = { insets = DEFAULT_INSETS },
+        defaultCenter = false,
+        insets = DEFAULT_INSETS,
+        background = self.COLORS.panel,
+        hoverBackground = self.COLORS.panelHover,
+        border = self.COLORS.border,
+        hoverBorder = self.COLORS.accent,
+        text = "",
+        fontTemplate = "GameFontNormalSmall",
+        textColor = self.COLORS.muted,
+        hoverTextColor = self.COLORS.text,
     })
-    button.label = self:CreateFont(button, "", "GameFontNormalSmall",
-        "CENTER", button, "CENTER", 0, 0)
-    button.label:SetTextColor(unpack(self.COLORS.muted))
-    button:SetScript("OnEnter", function(widget)
-        widget:SetBackdropColor(unpack(UI.COLORS.panelHover))
-        widget:SetBackdropBorderColor(unpack(UI.COLORS.accent))
-        widget.label:SetTextColor(unpack(UI.COLORS.text))
-    end)
-    button:SetScript("OnLeave", function(widget)
-        widget:SetBackdropColor(unpack(UI.COLORS.panel))
-        widget:SetBackdropBorderColor(unpack(UI.COLORS.border))
-        widget.label:SetTextColor(unpack(UI.COLORS.muted))
-    end)
-    return button
 end
 
 function UI:CreateItemRow(parent, options)

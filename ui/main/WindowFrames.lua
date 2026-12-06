@@ -50,7 +50,7 @@ function UI:CreateHeader(window)
     headerAccent:SetPoint("TOPLEFT", header, "TOPLEFT", 1, -8)
     headerAccent:SetPoint("BOTTOMLEFT", header, "BOTTOMLEFT", 1, 8)
     headerAccent:SetColorTexture(unpack(self.COLORS.accent))
-    local title = self:CreateFont(header, "INVENTORY CLEANUP", "GameFontNormalLarge",
+    local title = self:CreateFont(header, "Inventory cleanup", "GameFontNormalLarge",
         "TOPLEFT", header, "TOPLEFT", 14, -8)
     title:SetTextColor(unpack(self.COLORS.accent))
     self.title = title
