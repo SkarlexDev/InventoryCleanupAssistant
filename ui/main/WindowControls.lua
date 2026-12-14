@@ -106,14 +106,17 @@ function UI:UpdateOpenBagsButton()
 end
 
 function UI:CreateItemList(window, tabBar)
-    local scroll = CreateFrame("ScrollFrame", "InventoryCleanupAssistantScrollFrame", window, "ScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", "InventoryCleanupAssistantScrollFrame", window)
     scroll:SetPoint("TOPLEFT", tabBar, "BOTTOMLEFT", 0, -38)
-    scroll:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -28, 44)
-    scroll:EnableMouseWheel(true)
+    scroll:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -20, 44)
     self.scrollFrame = scroll
     self.content = CreateFrame("Frame", nil, scroll)
     self.content:SetSize(math.max(scroll:GetWidth(), 1), 1)
     scroll:SetScrollChild(self.content)
+    self.scrollbar = SKLib.UI:ScrollbarBuilder({
+        scrollFrame = scroll,
+        parent = window,
+    })
     scroll:HookScript("OnVerticalScroll", function()
         UI:RenderRows()
     end)

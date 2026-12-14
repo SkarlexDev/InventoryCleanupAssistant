@@ -160,6 +160,7 @@ function UI:Refresh()
     self.content:SetWidth(math.max(self.scrollFrame:GetWidth(), 1))
     self.content:SetHeight(math.max(#items * self.ROW_HEIGHT, 1))
     self.scrollFrame:UpdateScrollChildRect()
+    self.scrollbar:Update()
     local visibleRows = math.ceil(math.max(self.scrollFrame:GetHeight(), 1) / self.ROW_HEIGHT) + 2
     local rowCapacity = math.min(#items, visibleRows)
     while #self.rows < rowCapacity do
