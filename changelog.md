@@ -1,4 +1,7 @@
 # Changelog
+# 1.0.4
+- Game version update
+- Search field upgraded
 
 ## 1.0.2
 

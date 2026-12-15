@@ -7,6 +7,60 @@ function addon:RefreshUI()
     end
 end
 
+-------------------------------------------------------------------------------
+-- Shift-click bag item -> autofill search with plain item name (no [] brackets)
+-------------------------------------------------------------------------------
+local function ExtractItemName(link)
+    if not link or link == "" or link == "[]" then return nil end
+    -- Try extracting from full item link: |c...|Hitem:...|h[Item Name]|h|r
+    local name = link:match("|h%[([^%]]+)%]|h")
+    if name and name ~= "" then
+        return name
+    end
+    -- Fallback to GetItemInfo only if link looks like a real item link
+    if link:sub(1, 2) == "|c" then
+        local infoName = GetItemInfo(link)
+        if infoName and infoName ~= "" then
+            return infoName
+        end
+    end
+    return nil
+end
+
+function addon:AutofillSearchFromLink(itemLink)
+    if not self.UI or not self.UI.searchBox then
+        return
+    end
+    if not itemLink then
+        return
+    end
+    local itemName = ExtractItemName(itemLink)
+    if not itemName or itemName == "" then
+        return
+    end
+    local searchBox = self.UI.searchBox
+    searchBox:SetText(itemName)
+    searchBox:ClearFocus()
+    self.UI.searchPlaceholder:Hide()
+    self.UI.search = itemName:lower()
+    self.UI.scrollFrame:SetVerticalScroll(0)
+    self.UI:Refresh()
+end
+
+-- Modern (10.0+) approach: hook HandleModifiedItemClick globally instead of
+-- individual bag buttons. This works with ContainerFrameCombinedBags and the
+-- ContainerFrameItemButtonMixin system.
+hooksecurefunc("HandleModifiedItemClick", function(link, itemLocation)
+    if not IsShiftKeyDown() then
+        return
+    end
+    -- Only handle clicks originating from bags
+    if not itemLocation or not itemLocation:IsBagAndSlot() then
+        return
+    end
+    addon:AutofillSearchFromLink(link)
+end)
+
 function InventoryCleanupAssistant_Toggle()
     if addon.UI then
         addon.UI:Toggle()

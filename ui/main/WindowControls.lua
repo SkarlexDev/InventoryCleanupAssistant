@@ -35,15 +35,71 @@ function UI:CreateFilters(window, tabBar)
     })
     self.searchBox = CreateFrame("EditBox", nil, self.searchFrame)
     self.searchBox:SetPoint("TOPLEFT", self.searchFrame, "TOPLEFT", 9, -2)
-    self.searchBox:SetPoint("BOTTOMRIGHT", self.searchFrame, "BOTTOMRIGHT", -8, 2)
+    self.searchBox:SetPoint("BOTTOMRIGHT", self.searchFrame, "BOTTOMRIGHT", -28, 2)
     self.searchBox:SetAutoFocus(false)
     self.searchBox:SetMaxLetters(40)
     self.searchBox:SetFont(SKLib.Theme.fonts.interface, SKLib.Theme.typography.body, "")
     self.searchBox:SetTextInsets(0, 0, 0, 0)
     self.searchPlaceholder = self:CreateFont(self.searchFrame, "Search items...", "GameFontDisableSmall",
         "LEFT", self.searchFrame, "LEFT", 10, 0)
+
+    -- X clear button
+    self.searchClear = CreateFrame("Button", nil, self.searchFrame, "BackdropTemplate")
+    self.searchClear:SetSize(20, 20)
+    self.searchClear:SetPoint("TOPRIGHT", self.searchFrame, "TOPRIGHT", -6, -4)
+    self.searchClear:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    self.searchClear:SetBackdropColor(unpack(self.COLORS.panel))
+    self.searchClear:SetBackdropBorderColor(unpack(self.COLORS.border))
+    self.searchClear.label = self:CreateFont(self.searchClear, "X", "GameFontNormalLarge",
+        "CENTER", self.searchClear, "CENTER", 0, 0)
+    self.searchClear.label:SetTextColor(unpack(self.COLORS.muted))
+    self.searchClear:SetScript("OnEnter", function(button)
+        button:SetBackdropColor(unpack(self.COLORS.panelHover))
+        button:SetBackdropBorderColor(unpack(self.COLORS.accent))
+        button.label:SetTextColor(unpack(self.COLORS.accent))
+        GameTooltip:SetOwner(button, "ANCHOR_TOP")
+        GameTooltip:SetText("Clear search")
+        GameTooltip:Show()
+    end)
+    self.searchClear:SetScript("OnLeave", function(button)
+        button:SetBackdropColor(unpack(self.COLORS.panel))
+        button:SetBackdropBorderColor(unpack(self.COLORS.border))
+        button.label:SetTextColor(unpack(self.COLORS.muted))
+        GameTooltip:Hide()
+    end)
+    self.searchClear:SetScript("OnClick", function()
+        self.searchBox:SetText("")
+        self.searchBox:ClearFocus()
+        self.searchPlaceholder:Show()
+        UI.search = ""
+        UI.scrollFrame:SetVerticalScroll(0)
+        UI:Refresh()
+    end)
+    local function StripItemLink(text)
+        if not text or text == "" then return text end
+        -- Full item link: |c...|Hitem:...|h[Item Name]|h|r  -> extract "Item Name"
+        local name = text:match("|h%[([^%]]+)%]|h")
+        if name then
+            return name
+        end
+        -- Simple [Item Name] -> strip brackets
+        if text:sub(1, 1) == "[" and text:sub(-1) == "]" then
+            return text:sub(2, -2)
+        end
+        return text
+    end
+
     self.searchBox:SetScript("OnTextChanged", function(editBox)
-        UI.search = editBox:GetText():lower()
+        local text = StripItemLink(editBox:GetText())
+        if text ~= editBox:GetText() then
+            editBox:SetText(text)
+        end
+        UI.search = text:lower()
         UI.scrollFrame:SetVerticalScroll(0)
         UI.searchPlaceholder:SetShown(editBox:GetText() == "")
         UI:Refresh()
