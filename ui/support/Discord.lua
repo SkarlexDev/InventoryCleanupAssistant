@@ -1,48 +1,23 @@
 local _, addon = ...
 local UI = addon.UI
 
-local DISCORD_URL = "https://discord.gg/bPewYaEgnV"
+local SKLib = assert(_G.SKLib, "Inventory Cleanup Assistant requires SKLib")
 local POPUP_ID = "INVENTORY_CLEANUP_ASSISTANT_DISCORD_INVITE"
 
-StaticPopupDialogs[POPUP_ID] = {
-    text = "Join the Inventory Cleanup Assistant Discord community. Press Ctrl+C to copy the invite link.",
-    button1 = CLOSE,
-    hasEditBox = true,
-    editBoxWidth = 260,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    preferredIndex = 3,
-    OnShow = function(dialog, url)
-        local editBox = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox
-        editBox:SetText(url)
-        editBox:SetAutoFocus(true)
-        editBox:HighlightText()
-    end,
-    OnHide = function(dialog)
-        local editBox = dialog.GetEditBox and dialog:GetEditBox() or dialog.editBox
-        editBox:SetText("")
-        editBox:ClearFocus()
-    end,
-}
+SKLib.Support:RegisterDiscordPopup(POPUP_ID, "Inventory Cleanup Assistant")
 
 function UI:CreateDiscordSupport(parent, anchor)
-    local heading = self:CreateFont(parent, "Support", "GameFontNormal",
-        "TOPLEFT", anchor, "BOTTOMLEFT", 0, -18)
-    heading:SetTextColor(unpack(self.COLORS.accent))
-
-    local description = self:CreateFont(parent,
-        "Need help, found an issue, or want to share feedback? Join the community on Discord.",
-        "GameFontHighlightSmall", "TOPLEFT", heading, "BOTTOMLEFT", 0, -8)
-    description:SetWidth(430)
-    description:SetJustifyH("LEFT")
-    description:SetTextColor(unpack(self.COLORS.muted))
-
-    local button = self:CreateActionButton(parent, 160)
-    button:SetSize(160, 30)
-    button:SetPoint("TOPLEFT", description, "BOTTOMLEFT", 0, -14)
-    button.label:SetText("Join Discord")
-    button:SetScript("OnClick", function()
-        StaticPopup_Show(POPUP_ID, nil, nil, DISCORD_URL)
-    end)
+    return SKLib.Support:CreateSection({
+        parent = parent,
+        anchor = anchor,
+        addonTitle = "Inventory Cleanup Assistant",
+        dialogID = POPUP_ID,
+        heading = "Support",
+        description = "Need help, found an issue, or want to share feedback? Join the community on Discord.",
+        headingColor = self.COLORS.accent,
+        descriptionColor = self.COLORS.muted,
+        buttonWidth = 160,
+        buttonHeight = 30,
+        gap = 18,
+    })
 end
