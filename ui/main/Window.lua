@@ -18,11 +18,18 @@ function UI:SetMainViewShown(shown)
         self.tabBar,
         self.searchFrame,
         self.zeroValueFilter,
-        self.openBagsButton,
         self.scrollFrame,
         self.status,
     }) do
-        frame:SetShown(shown)
+        if frame then
+            frame:SetShown(shown)
+        end
+    end
+    if self.destroyNextButton then
+        self.destroyNextButton:SetShown(shown and self.mode == "destroy")
+    end
+    if self.clearDestroyButton then
+        self.clearDestroyButton:SetShown(shown and self.mode == "destroy")
     end
 end
 
@@ -40,8 +47,7 @@ function UI:ShowInventory()
     self.page = "inventory"
     self.settingsPanel:Hide()
     self:SetMainViewShown(true)
-    self.title:SetText("Inventory cleanup")
-    self.subtitle:SetText("Review bag items before selling")
+    self.title:SetText("Inventory Cleanup")
     self:Refresh()
 end
 
@@ -71,5 +77,11 @@ function UI:Create()
     self.header = header
     self:CreateSettingsPanel(window)
     self.page = "inventory"
+    if _G.SKLib and _G.SKLib.RegisterThemeCallback then
+        _G.SKLib:RegisterThemeCallback("InventoryCleanupAssistant", function()
+            self:Refresh()
+            self:RefreshSettings()
+        end)
+    end
     self:Refresh()
 end

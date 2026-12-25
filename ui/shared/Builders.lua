@@ -45,11 +45,35 @@ function UI:CreateItemRow(parent, options)
     })
     row:EnableMouse(true)
 
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(options.iconSize, options.iconSize)
-    row.icon:SetPoint("LEFT", row, "LEFT", options.iconInset, 0)
+    local accentBar = row:CreateTexture(nil, "ARTWORK")
+    accentBar:SetWidth(2)
+    accentBar:SetPoint("TOPLEFT", row, "TOPLEFT", 1, -6)
+    accentBar:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", 1, 6)
+    accentBar:SetColorTexture(unpack(self.COLORS.border))
+    row.qualityBar = accentBar
+
+    local iconFrame = self:CreateBackdropFrame({
+        parent = row,
+        width = options.iconSize + 2,
+        height = options.iconSize + 2,
+        point = { "LEFT", row, "LEFT", options.iconInset, 0 },
+        backgroundColor = self.COLORS.background,
+        borderColor = self.COLORS.border,
+        backdrop = { insets = false },
+    })
+    row.iconFrame = iconFrame
+
+    row.icon = iconFrame:CreateTexture(nil, "ARTWORK")
+    row.icon:SetPoint("TOPLEFT", iconFrame, "TOPLEFT", 1, -1)
+    row.icon:SetPoint("BOTTOMRIGHT", iconFrame, "BOTTOMRIGHT", -1, 1)
+    row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    row.stackCount = self:CreateFont(iconFrame, "", "GameFontHighlightSmall",
+        "BOTTOMRIGHT", iconFrame, "BOTTOMRIGHT", -1, 0, nil, nil, 10, "OUTLINE", "OVERLAY")
+    row.stackCount:SetJustifyH("RIGHT")
+
     row.name = self:CreateFont(row, "", options.nameTemplate,
-        "TOPLEFT", row.icon, "TOPRIGHT", options.nameGap, options.nameTop)
+        "TOPLEFT", iconFrame, "TOPRIGHT", options.nameGap, options.nameTop)
     row.name:SetWidth(options.nameWidth)
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)

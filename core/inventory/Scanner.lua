@@ -1,83 +1,112 @@
 local _, addon = ...
 
 function addon:ScanBags()
-    self:InitializeDatabase()
-    wipe(self.items)
-    if not self.bagItemIDs then
-        self.bagItemIDs = {}
-    else
-        wipe(self.bagItemIDs)
+    if not self.db then
+        self:InitializeDatabase()
     end
+    wipe(self.items)
+    wipe(self.bagSlots)
+    wipe(self.bagItemIDs)
     self.pendingItemInfo = false
     local itemsToRequest = {}
+    local grouped = {}
+    local maxQuality = self.constants.maxQuality
+    local questItemClass = self.constants.questItemClass
+    local maxRequests = self.constants.maxItemInfoRequests
 
     for bag = 0, self.constants.bagCount do
         local slots = C_Container.GetContainerNumSlots(bag)
         for slot = 1, slots do
             local bagItem = C_Container.GetContainerItemInfo(bag, slot)
             if bagItem and bagItem.itemID then
-                self.bagItemIDs[bagItem.itemID] = true
-                local name, _, quality, _, _, _, _, _, _, _, price, classID =
-                    self:GetCachedItemInfo(bagItem.itemID, bagItem.hyperlink)
+                local itemID = bagItem.itemID
+                self.bagItemIDs[itemID] = true
+                local name, _, quality, _, price, classID =
+                    self:GetCachedItemInfo(itemID, bagItem.hyperlink)
 
-                if not name then
-                    if not self.failedItemInfo[bagItem.itemID]
-                        and (self.itemInfoAttempts[bagItem.itemID] or 0) < self.constants.maxItemInfoRequests then
-                        self.pendingItemInfo = true
-                        itemsToRequest[bagItem.itemID] = true
-                    end
+                if not name
+                    and not self.failedItemInfo[itemID]
+                    and (self.itemInfoAttempts[itemID] or 0) < maxRequests then
+                    self.pendingItemInfo = true
+                    itemsToRequest[itemID] = true
                 end
 
                 quality = bagItem.quality or quality
                 if type(quality) == "number"
                     and quality >= 0
-                    and quality <= self.constants.maxQuality
-                    and classID ~= self.constants.questItemClass then
-                    local linkName = bagItem.hyperlink
-                        and bagItem.hyperlink:match("|h%[(.-)%]|h")
-                    self.items[#self.items + 1] = {
+                    and quality <= maxQuality
+                    and classID ~= questItemClass then
+                    local linkName = bagItem.hyperlink and self:ExtractItemName(bagItem.hyperlink)
+                    local itemName = name or linkName or ("Item " .. itemID)
+                    local sellPrice = type(price) == "number" and price or 0
+                    local count = bagItem.stackCount or 1
+                    local slotEntry = {
                         bag = bag,
                         slot = slot,
-                        itemID = bagItem.itemID,
-                        name = name or linkName or ("Item " .. bagItem.itemID),
+                        itemID = itemID,
+                        name = itemName,
+                        nameLower = itemName:lower(),
                         link = bagItem.hyperlink,
                         icon = bagItem.iconFileID,
-                        count = bagItem.stackCount or 1,
-                        sellPrice = type(price) == "number" and price or 0,
+                        count = count,
+                        sellPrice = sellPrice,
+                        stackValue = sellPrice * count,
                         quality = quality,
                         isLocked = bagItem.isLocked,
                         hasNoValue = bagItem.hasNoValue,
                         hasLoot = bagItem.hasLoot,
                     }
+
+                    if not self:IsExcluded(slotEntry) then
+                        self.bagSlots[#self.bagSlots + 1] = slotEntry
+
+                        local group = grouped[itemID]
+                        if group then
+                            group.count = group.count + count
+                            group.stackCountNum = group.stackCountNum + 1
+                            group.stackValue = group.sellPrice * group.count
+                            if not slotEntry.isLocked and group.isLocked then
+                                group.bag = bag
+                                group.slot = slot
+                                group.isLocked = false
+                            end
+                            if not slotEntry.hasNoValue then
+                                group.hasNoValue = false
+                            end
+                            if slotEntry.hasLoot then
+                                group.hasLoot = true
+                            end
+                            group.slots[#group.slots + 1] = slotEntry
+                        else
+                            group = {
+                                bag = bag,
+                                slot = slot,
+                                itemID = itemID,
+                                name = itemName,
+                                nameLower = slotEntry.nameLower,
+                                link = bagItem.hyperlink,
+                                icon = bagItem.iconFileID,
+                                count = count,
+                                stackCountNum = 1,
+                                sellPrice = sellPrice,
+                                stackValue = sellPrice * count,
+                                quality = quality,
+                                isLocked = bagItem.isLocked,
+                                hasNoValue = bagItem.hasNoValue,
+                                hasLoot = bagItem.hasLoot,
+                                slots = { slotEntry },
+                            }
+                            grouped[itemID] = group
+                            self.items[#self.items + 1] = group
+                        end
+                    end
                 end
             end
         end
     end
 
-    for index = #self.items, 1, -1 do
-        if self:IsExcluded(self.items[index]) then
-            table.remove(self.items, index)
-        end
-    end
-
-    table.sort(self.items, function(a, b)
-        local aStackValue = a.sellPrice * a.count
-        local bStackValue = b.sellPrice * b.count
-        if aStackValue ~= bStackValue then
-            return aStackValue < bStackValue
-        end
-        return a.name < b.name
-    end)
-
     for itemID in pairs(itemsToRequest) do
-        if not self.requestedItems[itemID]
-            and (self.itemInfoAttempts[itemID] or 0) < self.constants.maxItemInfoRequests then
-            self.requestedItems[itemID] = true
-            self.itemInfoAttempts[itemID] = (self.itemInfoAttempts[itemID] or 0) + 1
-            C_Timer.After(0, function()
-                C_Item.RequestLoadItemDataByID(itemID)
-            end)
-        end
+        self:RequestItemInfo(itemID)
     end
 
     self:RefreshUI()

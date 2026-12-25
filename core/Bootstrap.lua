@@ -10,6 +10,7 @@ addon.constants = {
 }
 
 addon.items = {}
+addon.bagSlots = {}
 addon.bagItemIDs = {}
 addon.itemInfoCache = {}
 addon.requestedItems = {}

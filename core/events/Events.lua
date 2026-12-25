@@ -7,34 +7,11 @@ function addon:RefreshUI()
     end
 end
 
--------------------------------------------------------------------------------
--- Shift-click bag item -> autofill search with plain item name (no [] brackets)
--------------------------------------------------------------------------------
-local function ExtractItemName(link)
-    if not link or link == "" or link == "[]" then return nil end
-    -- Try extracting from full item link: |c...|Hitem:...|h[Item Name]|h|r
-    local name = link:match("|h%[([^%]]+)%]|h")
-    if name and name ~= "" then
-        return name
-    end
-    -- Fallback to GetItemInfo only if link looks like a real item link
-    if link:sub(1, 2) == "|c" then
-        local infoName = GetItemInfo(link)
-        if infoName and infoName ~= "" then
-            return infoName
-        end
-    end
-    return nil
-end
-
 function addon:AutofillSearchFromLink(itemLink)
-    if not self.UI or not self.UI.searchBox then
+    if not self.UI or not self.UI.searchBox or not itemLink then
         return
     end
-    if not itemLink then
-        return
-    end
-    local itemName = ExtractItemName(itemLink)
+    local itemName = self:ExtractItemName(itemLink)
     if not itemName or itemName == "" then
         return
     end
@@ -84,6 +61,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         addon:InitializeDatabase()
         addon:ScanBags()
         addon.UI:Create()
+        addon.UI:UpdateOpenBagsButton()
         addon.UI.window:Show()
     elseif event == "BAG_OPEN" or event == "BAG_CLOSED" then
         C_Timer.After(0, function()
@@ -92,7 +70,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
             end
         end)
     elseif event == "BAG_UPDATE_DELAYED" then
-        addon:ScanBags()
+        addon:ScheduleScan()
     elseif event == "GET_ITEM_INFO_RECEIVED" or event == "ITEM_DATA_LOAD_RESULT" then
         local itemID, success = ...
         if addon.requestedItems[itemID] then

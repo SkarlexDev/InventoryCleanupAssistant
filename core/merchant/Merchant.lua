@@ -40,7 +40,7 @@ function addon:StartSelling()
         end
     end
 
-    for _, item in ipairs(self.items) do
+    for _, item in ipairs(self.bagSlots or self.items) do
         enqueue(item)
     end
 
